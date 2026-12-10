@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Knowledge Discovery — Research Desk</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--line:#283653;--text:#eaf0ff;--muted:#9eacc8;--cyan:#68e0d0;--violet:#a99bff;--gold:#f2ca78;--red:#ff8b91}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1d2b4a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:28px max(20px,calc((100vw - 1200px)/2)) 22px;border-bottom:1px solid var(--line);background:#0b1020d9}
+.kicker{color:var(--cyan);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:8px 0}.sub{color:var(--muted);max-width:760px}
+main{max-width:1200px;margin:24px auto;padding:0 20px 60px}.searchbox{display:flex;gap:10px;margin:18px 0 12px}
+input,select,button{font:inherit;border-radius:12px;border:1px solid var(--line);background:#0d1527;color:var(--text);padding:13px 15px}
+input{flex:1;min-width:0}input:focus,select:focus{outline:2px solid #68e0d055;border-color:var(--cyan)}
+button{cursor:pointer;background:linear-gradient(135deg,#237c79,#5145a7);border:0;font-weight:700}button:disabled{opacity:.55;cursor:wait}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 20px}.toolbar select{padding:9px 12px}
+.sources{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.source{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.source strong{display:block}.status{font-size:12px;color:var(--muted);margin-top:5px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#73809a;margin-right:6px}.dot.ok{background:var(--cyan)}.dot.wait{background:var(--gold)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.stat{background:var(--panel);border:1px solid var(--line);padding:10px 14px;border-radius:12px;color:var(--muted)}.stat b{color:var(--text);font-size:19px;margin-right:5px}
+.results-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 12px}.results{display:grid;gap:12px}
+.card{background:linear-gradient(145deg,#141e33,#10182a);border:1px solid var(--line);border-radius:16px;padding:17px}
+.card h3{margin:0 0 6px;font-size:18px;line-height:1.3}.meta{color:var(--muted);font-size:13px}.abstract{color:#c4cde0;margin:10px 0 0;font-size:14px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.chip{font-size:11px;padding:4px 8px;border-radius:20px;background:#202d47;color:#c9d5f1;border:1px solid #30415f}.chip.oa{color:var(--cyan);border-color:#2b7772}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions a,.actions button{font-size:12px;padding:8px 11px;text-decoration:none;border-radius:9px}.actions a{color:var(--cyan);border:1px solid #2e7775}.actions button{background:#283653;border:1px solid #3b4e70}
+.note{font-size:12px;color:var(--muted);margin-top:18px}.empty{padding:35px;text-align:center;border:1px dashed #35435f;border-radius:16px;color:var(--muted)}
+.welcome{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin:18px 0 22px}
+.welcome-card,.support-card{background:linear-gradient(145deg,#172640,#121a2d);border:1px solid var(--line);border-radius:16px;padding:18px}
+.welcome-card h2,.support-card h2{margin:0 0 7px;font-size:19px}.welcome-card p,.support-card p{margin:7px 0;color:#c4cde0}.welcome-card ul{margin:9px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
+.support-card{border-color:#66563a;background:linear-gradient(145deg,#2b2740,#171d31)}.support-card .thanks{color:var(--gold);font-weight:700}.kofi{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:10px 14px;border-radius:10px;background:linear-gradient(135deg,#f2ca78,#e9a85d);color:#241b13;text-decoration:none;font-weight:800}.feedback{margin-top:18px;padding:16px 18px;border:1px solid var(--line);border-radius:15px;background:#111a2c}.feedback h2{margin:0 0 5px;font-size:18px}.feedback p{margin:4px 0;color:var(--muted)}
+@media(max-width:760px){.welcome{grid-template-columns:1fr}}
+@media(max-width:760px){.sources{grid-template-columns:repeat(2,1fr)}.searchbox{flex-direction:column}.searchbox button{width:100%}}
+@media(max-width:420px){.sources{grid-template-columns:1fr 1fr}.source{padding:9px}}
+
+.navtabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}
+.navtabs button{background:#182640;border:1px solid var(--line);color:var(--muted)}
+.navtabs button.active{background:linear-gradient(135deg,#237c79,#5145a7);color:white;border-color:transparent}
+.hidden{display:none!important}
+.academy-hero{padding:24px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(ellipse at 85% 10%,#35406a 0,transparent 42%),linear-gradient(145deg,#172640,#121a2d);margin-bottom:16px}
+.academy-hero h2{font-size:clamp(24px,4vw,34px);margin:5px 0}.academy-hero p{color:#c4cde0;max-width:760px;margin:8px 0}
+.academy-tools,.lesson-layout{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.academy-tools .card,.lesson-layout .card{margin:0}
+.academy-tools label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.academy-tools select{width:100%}
+.academy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.subject{background:linear-gradient(145deg,#17243b,#111a2c);border:1px solid var(--line);border-radius:15px;padding:16px;min-height:145px;cursor:pointer;text-align:left;color:var(--text)}
+.subject:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.subject .emoji{font-size:25px}.subject strong{display:block;font-size:16px;margin:7px 0 3px}.subject small{color:var(--muted)}
+.progress-track{height:8px;background:#26344f;border-radius:20px;overflow:hidden;margin-top:8px}.progress-track span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));width:0}
+.lesson-list{display:grid;gap:9px}.lesson-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#111a2c}
+.lesson-row p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.lesson-content{padding:20px;border:1px solid var(--line);border-radius:16px;background:#121b2e;margin:14px 0}
+.lesson-content h3{margin-top:0}.lesson-content p{color:#cbd5e8}.lesson-content .key{padding:12px;border-left:3px solid var(--cyan);background:#192840;border-radius:8px}
+.quiz-option{display:block;width:100%;text-align:left;margin:8px 0;background:#202d47;border:1px solid #3b4e70}
+.quiz-option.correct{border-color:var(--cyan);background:#17413f}.quiz-option.wrong{border-color:var(--red);background:#482a39}
+.flashcard{min-height:150px;display:grid;place-items:center;text-align:center;padding:24px;border:1px solid #3b4e70;border-radius:16px;background:linear-gradient(145deg,#1d2b48,#171d31);font-size:20px;cursor:pointer}
+.muted{color:var(--muted)}.small-btn{padding:8px 11px;font-size:12px}
+@media(max-width:760px){.academy-grid{grid-template-columns:repeat(2,1fr)}.academy-tools,.lesson-layout{grid-template-columns:1fr}}
+@media(max-width:420px){.academy-grid{grid-template-columns:1fr}}
+
+</style>
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+<header><div class="kicker">Open Knowledge Discovery</div><h1>Research Desk <span style="color:var(--cyan)">✳</span></h1><div class="sub">Eine Suchanfrage. Mehrere offene Wissensquellen. Ein gemeinsamer Literaturkatalog — direkt im Browser.</div></header>
+<main>
+  <nav class="navtabs" aria-label="Hauptnavigation">
+    <button class="active" id="tabResearch" type="button">⌕ Research Desk</button>
+    <button id="tabAcademy" type="button">✳ Learning Academy</button>
+  </nav>
+  <div id="researchView">
+  <section class="welcome" aria-label="Willkommen und Unterstützung">
+    <div class="welcome-card">
+      <h2>Willkommen im Research Desk ✳</h2>
+      <p>Schön, dass du da bist! Dieses kleine Recherchewerkzeug bündelt Suchergebnisse aus frei zugänglichen Wissensquellen, damit du Bücher und wissenschaftliche Veröffentlichungen leichter entdecken und vergleichen kannst.</p>
+      <ul>
+        <li>Gib einen Begriff, Titel, Autor oder ein Thema ein und starte die Suche bewusst per Klick.</li>
+        <li>Grenze Treffer anschließend nach Publikationstyp, Erscheinungsjahr und Volltextzugang ein.</li>
+        <li>Öffne Originalquellen oder Volltexte und exportiere die Trefferliste bei Bedarf als JSON.</li>
+      </ul>
+      <p><strong>Wichtig:</strong> Der Desk ist ein Recherche-Einstieg. Prüfe bibliografische Angaben, Inhalte und Nutzungsrechte immer bei der Originalquelle.</p>
+    </div>
+    <aside class="support-card">
+      <h2>☕ Kreativität möglich machen</h2>
+      <p class="thanks">Ein riesiges Dankeschön an alle, die dieses Projekt unterstützen!</p>
+      <p>Der Research Desk entsteht aus Neugier, Experimentierfreude und dem Wunsch, Wissen leichter zugänglich zu machen. Wenn dir das Projekt hilft und du die Weiterentwicklung unterstützen möchtest, freue ich mich über einen Kaffee.</p>
+      <a class="kofi" href="https://ko-fi.com/kreativfunkeyart" target="_blank" rel="noopener noreferrer">♥ Auf Ko-fi unterstützen ↗</a>
+      <p class="meta">Freiwillig und ohne Gegenleistung – die Nutzung des Tools bleibt davon unabhängig.</p>
+    </aside>
+  </section>
+  <div class="searchbox"><input id="q" value="Bewusstsein und Selbstwahrnehmung" placeholder="Thema, Titel, Autor oder DOI …"><button id="go">Quellen durchsuchen ↗</button></div>
+  <div class="toolbar">
+    <select id="kind"><option value="">Alle Publikationstypen</option><option>Book</option><option>Article</option><option>Thesis</option></select>
+    <select id="year"><option value="">Alle Jahre</option><option value="2020">Ab 2020</option><option value="2015">Ab 2015</option><option value="2000">Ab 2000</option></select>
+    <select id="oa"><option value="">Alle Zugänge</option><option value="yes">Open Access / Volltext</option></select>
+    <button id="export" style="background:#263652">Treffer als JSON exportieren</button>
+  </div>
+  <section class="sources" id="sources">
+    <div class="source"><strong>Project Gutenberg</strong><div class="status"><i class="dot"></i>Bereit · Gutendex API</div></div>
+    <div class="source"><strong>OpenAlex</strong><div class="status"><i class="dot"></i>Bereit · Forschungsmetadaten</div></div>
+    <div class="source"><strong>Crossref</strong><div class="status"><i class="dot"></i>Bereit · DOI-Metadaten</div></div>
+    <div class="source"><strong>DOAB / OAPEN / BASE</strong><div class="status"><i class="dot"></i>Adapter vorbereitet · API/OAI-PMH folgt</div></div>
+  </section>
+  <div class="stats"><div class="stat"><b id="count">0</b> Treffer</div><div class="stat"><b id="srcCount">0</b> aktive Quellen</div><div class="stat"><b id="oaCount">0</b> mit Volltextlink</div></div>
+  <div class="results-head"><h2 style="margin:0;font-size:20px">Gemeinsame Trefferliste</h2><span id="state" class="meta">Noch keine Suche gestartet</span></div>
+  <div class="results" id="results"><div class="empty">Starte eine Suche — die Ergebnisse aus den erreichbaren Quellen erscheinen hier zusammengeführt.</div></div>
+  <section class="feedback">
+    <h2>Deine Meinung ist willkommen 💬</h2>
+    <p>Du hast einen Fehler entdeckt, eine Quelle vermisst oder eine Idee, wie die Suche besser werden kann? Dann freue ich mich ausdrücklich über ehrliche Kritik, Wünsche und Verbesserungsvorschläge. Auch ein kurzer Hinweis hilft, das Werkzeug sinnvoll weiterzubauen.</p>
+    <p>Schreib mir gern über meine <a href="https://ko-fi.com/kreativfunkeyart" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">Ko-fi-Seite</a> – danke fürs Testen und Mitdenken!</p>
+  </section>
+  </div>
+  <section id="academyView" class="hidden">
+    <div class="academy-hero">
+      <div class="kicker">Open Learning Academy</div>
+      <h2>Wissen kennt keine Altersgrenze. <span style="color:var(--cyan)">✳</span></h2>
+      <p>Von Schulwissen und Abitur bis Wissenschaft, Programmierung und Philosophie. Entdecke Themen, lerne in deinem Tempo und behalte deinen Fortschritt lokal auf diesem Gerät.</p>
+    </div>
+    <div class="academy-tools">
+      <div class="card"><label for="stateSelect">Bundesland / Lernkontext</label><select id="stateSelect"><option value="Niedersachsen">Niedersachsen</option><option>Hamburg</option><option>Schleswig-Holstein</option><option>Nordrhein-Westfalen</option><option>Bayern</option><option>Andere / nicht festgelegt</option></select></div>
+      <div class="card"><label for="levelSelect">Lernniveau</label><select id="levelSelect"><option>Freies Lernen</option><option>Sekundarstufe I</option><option>Oberstufe / Abitur</option><option>Studium / Hochschule</option><option>Berufliche Weiterbildung</option></select></div>
+      <div class="card"><label for="modeSelect">Lernmodus</label><select id="modeSelect"><option value="library">Library · Lesen & verstehen</option><option value="practice">Practice · Üben & testen</option><option value="cards">Flashcards · Wiederholen</option></select></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="learnedCount">0</b> abgeschlossene Lektionen</div>
+      <div class="stat"><b id="quizCount">0</b> richtige Antworten</div>
+      <div class="stat"><b id="savedCount">0</b> gespeicherte Themen</div>
+    </div>
+    <div class="results-head"><h2 style="margin:0;font-size:20px">Deine Lernwelten</h2><span class="meta">6 Wissensbereiche</span></div>
+    <div class="academy-grid" id="subjectGrid"></div>
+    <div id="academyDetail"><div class="empty">Wähle eine Lernwelt, um die verfügbaren Themen und Lektionen zu entdecken.</div></div>
+  </section>
+  <p class="note">Hinweis: Diese Browser-Version speichert nichts auf einem Server. Sie fragt öffentliche Schnittstellen direkt ab; Verfügbarkeit und CORS hängen vom jeweiligen Anbieter ab. „Kostenlos lesbar“, „Open Access“, „Public Domain“ und „frei weiterverwendbar“ sind unterschiedliche Rechtekategorien. Ein Download wird nicht automatisch gestartet.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id); let all=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function norm(x){return {...x,title:x.title||'Ohne Titel',authors:x.authors||'Autorenschaft nicht angegeben',year:x.year||'',source:x.source||'Unbekannt',url:x.url||'',fulltext:x.fulltext||'',type:x.type||'Publikation',abstract:x.abstract||'',doi:x.doi||'',license:x.license||'Nicht angegeben'};}
+function dedupe(items){const seen=new Set();return items.filter(x=>{let k=(x.doi?'doi:'+x.doi.toLowerCase():'')||('t:'+x.title.toLowerCase().replace(/[^a-z0-9äöüß]/g,'').slice(0,100)+'|'+x.year);if(seen.has(k))return false;seen.add(k);return true;});}
+async function json(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);try{const r=await fetch(url,{headers:{'Accept':'application/json'},signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(timer);}}
+async function gutendex(q){let d=await json('https://gutendex.com/books/?search='+encodeURIComponent(q));return (d.results||[]).map(b=>norm({title:b.title,authors:(b.authors||[]).map(a=>a.name).join('; '),year:'',source:'Project Gutenberg',url:'https://www.gutenberg.org/ebooks/'+b.id,fulltext:b.formats?.['text/plain; charset=utf-8']||b.formats?.['text/plain']||'',type:'Book',abstract:'Historischer / gemeinfreier Buchbestand. Erscheinungsjahr und Rechte bitte am Originaldatensatz prüfen.',license:'Public-Domain-Status werk- und länderabhängig'}));}
+async function openalex(q){let d=await json('https://api.openalex.org/works?search='+encodeURIComponent(q)+'&per-page=25&select=id,doi,title,publication_year,authorships,type,open_access,primary_location,biblio');return (d.results||[]).map(w=>norm({title:w.title,authors:(w.authorships||[]).slice(0,5).map(a=>a.author?.display_name).filter(Boolean).join('; '),year:w.publication_year,source:'OpenAlex',url:w.primary_location?.landing_page_url||w.doi||w.id,fulltext:w.open_access?.oa_url||'',type:w.type==='article'?'Article':w.type,doi:w.doi,license:w.open_access?.oa_status||'Zugangsstatus nicht eindeutig',abstract:''}));}
+async function crossref(q){let d=await json('https://api.crossref.org/works?query='+encodeURIComponent(q)+'&rows=25');return (d.message?.items||[]).map(w=>norm({title:w.title?.[0],authors:(w.author||[]).slice(0,5).map(a=>[a.given,a.family].filter(Boolean).join(' ')).join('; '),year:w.published?.['date-parts']?.[0]?.[0]||w.created?.['date-parts']?.[0]?.[0],source:'Crossref',url:w.URL,fulltext:w.link?.[0]?.URL||'',type:w.type,doi:w.DOI,abstract:(w.abstract||'').replace(/<[^>]*>/g,'').slice(0,700),license:w.license?.[0]?.URL?'Lizenzlink vorhanden':'Nicht angegeben'}));}
+function status(i,state,msg){let el=$('sources').children[i];el.querySelector('.dot').className='dot '+(state==='ok'?'ok':state==='wait'?'wait':'');el.querySelector('.status').innerHTML='<i class="dot '+(state==='ok'?'ok':state==='wait'?'wait':'')+'"></i>'+esc(msg);}
+function render(){let q=$('kind').value,yr=+$('year').value,oa=$('oa').value;let list=all.filter(x=>(!q||x.type.toLowerCase().includes(q.toLowerCase()))&&(!yr||+x.year>=yr)&&(!oa||x.fulltext));$('count').textContent=list.length;$('oaCount').textContent=list.filter(x=>x.fulltext).length;$('results').innerHTML=list.length?list.map(x=>`<article class="card"><h3>${esc(x.title)}</h3><div class="meta">${esc(x.authors)} · ${esc(x.year||'Jahr nicht angegeben')} · ${esc(x.source)}</div>${x.abstract?`<p class="abstract">${esc(x.abstract)}</p>`:''}<div class="chips"><span class="chip">${esc(x.type)}</span><span class="chip">${esc(x.license)}</span>${x.doi?'<span class="chip">DOI</span>':''}${x.fulltext?'<span class="chip oa">Volltextlink</span>':''}</div><div class="actions">${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Originaldatensatz ↗</a>`:''}${x.fulltext?`<a href="${esc(x.fulltext)}" target="_blank" rel="noopener">Volltext öffnen ↗</a>`:''}<button onclick="navigator.clipboard?.writeText(${JSON.stringify(x.title+' — '+x.authors+' ('+x.year+'). '+x.url)})">Zitierhinweis kopieren</button></div></article>`).join(''):'<div class="empty">Keine Treffer für diese Filter. Filter zurücksetzen oder andere Suchbegriffe probieren.</div>';}
+async function search(){let q=$('q').value.trim();if(!q)return;let btn=$('go');btn.disabled=true;btn.textContent='Suche läuft …';$('state').textContent='Öffentliche Quellen werden abgefragt';all=[];$('results').innerHTML='<div class="empty">Suche läuft …</div>';let tasks=[['Project Gutenberg',gutendex],['OpenAlex',openalex],['Crossref',crossref]];let done=0;let merged=[];await Promise.all(tasks.map(async([name,fn],i)=>{status(i,'wait','Suche läuft …');try{let rows=await fn(q);merged.push(...rows);status(i,'ok',rows.length+' Treffer empfangen');}catch(e){status(i,'bad','Nicht erreichbar: '+e.message); }done++;}));all=dedupe(merged);$('srcCount').textContent=tasks.filter((_,i)=>$('sources').children[i].querySelector('.status').textContent.includes('Treffer empfangen')).length;render();$('state').textContent='Suche abgeschlossen · '+done+' Connectoren geprüft';btn.disabled=false;btn.textContent='Erneut suchen ↗';}
+$('go').addEventListener('click',search);$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});['kind','year','oa'].forEach(id=>$(id).addEventListener('change',render));
+$('export').addEventListener('click',()=>{let blob=new Blob([JSON.stringify(all,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='research-results.json';a.click();URL.revokeObjectURL(a.href)});
+// Absichtlich kein automatischer Suchstart: Erst nach Klick auf den Suchbutton werden APIs kontaktiert.
+
+// Open Learning Academy: bewusst lokal und ohne externe Requests beim Öffnen.
+const academyData = [
+ {id:'school',icon:'🎓',name:'Schule & Abitur',desc:'Mathematik, Sprachen, Natur- und Gesellschaftswissenschaften',topics:[
+  {id:'math-functions',name:'Mathematik: Funktionen verstehen',level:'Sekundarstufe II',time:'12 Min.',text:'Eine Funktion ordnet jedem zulässigen Eingabewert x genau einen Ausgabewert y zu. Man schreibt häufig f(x)=y. Der Graph macht sichtbar, wie sich die Werte verändern.',key:'Merke: x ist die Eingabe (unabhängige Variable), f(x) der zugehörige Funktionswert. Bei einer linearen Funktion f(x)=mx+b beschreibt m die Steigung und b den Schnittpunkt mit der y-Achse.',quiz:[['Was ordnet eine Funktion zu?',['Jedem x genau einen y-Wert','Jedem x beliebig viele y-Werte','Nur positiven Zahlen einen Wert'],0],['Wofür steht m in f(x)=mx+b?',['Y-Achsenabschnitt','Steigung','Nullstelle'],1],['Was ist b?',['Steigung','Definitionsbereich','Y-Achsenabschnitt'],2]]},
+  {id:'bio-cell',name:'Biologie: Aufbau der Zelle',level:'Sekundarstufe I–II',time:'10 Min.',text:'Die Zelle ist die grundlegende Bau- und Funktionseinheit aller Lebewesen. Eukaryotische Zellen besitzen einen Zellkern, in dem die DNA organisiert ist.',key:'Merke: Zellmembran grenzt ab und reguliert Stoffaustausch; Zellkern enthält Erbinformation; Mitochondrien stellen einen großen Teil der nutzbaren Zellenergie bereit.',quiz:[['Wo liegt bei Eukaryoten der größte Teil der DNA?',['Zellkern','Zellmembran','Ribosom'],0],['Welche Struktur ist an der Energieversorgung beteiligt?',['Zellwand','Mitochondrium','Vakuole'],1],['Welche Aufgabe hat die Zellmembran?',['Erbinformation speichern','Stoffaustausch regulieren','Proteine übersetzen'],1]]},
+  {id:'history-source',name:'Geschichte: Quellen kritisch prüfen',level:'Alle Stufen',time:'8 Min.',text:'Historische Quellen sind Überreste oder Zeugnisse aus der Vergangenheit. Sie können absichtlich erstellt worden sein oder unbeabsichtigt Informationen liefern. Jede Quelle hat einen Entstehungskontext.',key:'Prüfe Autor, Zeitpunkt, Adressaten, Absicht, Perspektive und Überlieferung. Eine Quelle zeigt nie automatisch die ganze Vergangenheit.',quiz:[['Was gehört zur Quellenkritik?',['Nur die Länge des Textes','Autor, Kontext und Absicht','Nur das heutige Datum'],1],['Ist eine Quelle automatisch objektiv?',['Ja','Nein'],1]]}
+ ]},
+ {id:'science',icon:'🔬',name:'Studium & Wissenschaft',desc:'Wissenschaftliches Arbeiten, Methoden und Fachwissen',topics:[
+  {id:'method',name:'Wissenschaftliche Methode',level:'Einführung',time:'9 Min.',text:'Wissenschaftliche Erkenntnis entsteht durch nachvollziehbare Fragen, Hypothesen, geeignete Methoden, Datenerhebung und kritische Auswertung. Ergebnisse müssen prinzipiell überprüfbar sein.',key:'Merke: Eine Hypothese ist eine prüfbare Annahme. Daten können sie stützen oder widerlegen; sie beweisen sie nicht endgültig.',quiz:[['Was zeichnet eine wissenschaftliche Hypothese aus?',['Sie ist prüfbar','Sie darf nie geändert werden','Sie ist eine persönliche Vorliebe'],0],['Was folgt auf die Datenerhebung?',['Kritische Auswertung','Automatisch Gewissheit','Keine Prüfung'],0]]},
+  {id:'sources',name:'Quellen bewerten',level:'Einführung',time:'7 Min.',text:'Bei der Bewertung von Quellen zählen fachliche Zuständigkeit, Belege, Aktualität, Transparenz, mögliche Interessenkonflikte und die Zitierfähigkeit.',key:'Merke: Eine frei erreichbare Webseite ist nicht automatisch wissenschaftlich belastbar. Prüfe immer die Originalquelle und den Belegweg.',quiz:[['Was ist ein gutes Qualitätsmerkmal?',['Unklare Autorenschaft','Nachvollziehbare Belege','Viele Werbebanner'],1],['Open Access bedeutet automatisch freie Weiterverwendung?',['Ja','Nein'],1]]}
+ ]},
+ {id:'digital',icon:'💻',name:'IT & digitale Kompetenz',desc:'Programmieren, KI, Daten und Webentwicklung',topics:[
+  {id:'html',name:'HTML: Struktur einer Webseite',level:'Einführung',time:'8 Min.',text:'HTML beschreibt die Struktur und Bedeutung von Inhalten einer Webseite. Elemente werden meist durch Tags markiert, etwa h1 für eine Hauptüberschrift und p für einen Absatz.',key:'Merke: HTML = Struktur, CSS = Gestaltung, JavaScript = Verhalten und Interaktion.',quiz:[['Wofür steht HTML in der Webentwicklung?',['Gestaltung','Struktur und Inhalt','Datenbank'],1],['Welche Sprache steuert typischerweise Interaktionen?',['JavaScript','CSS','Markdown'],0]]},
+  {id:'ai-basics',name:'KI: Was ist ein Sprachmodell?',level:'Einführung',time:'9 Min.',text:'Ein großes Sprachmodell verarbeitet Text in Einheiten (Tokens) und berechnet wahrscheinliche Fortsetzungen anhand gelernter Muster. Es besitzt dadurch keine automatische Garantie für Wahrheit oder Aktualität.',key:'Merke: Sprachmodelle können überzeugend formulieren und trotzdem Fehler erzeugen. Prüfe wichtige Aussagen anhand verlässlicher Quellen.',quiz:[['Garantiert flüssige Sprache korrekte Fakten?',['Ja','Nein'],1],['Was sollte man bei wichtigen Aussagen tun?',['Quellen prüfen','Nur dem Ton vertrauen','Prüfung vermeiden'],0]]}
+ ]},
+ {id:'people',icon:'🧠',name:'Mensch & Gesellschaft',desc:'Psychologie, Philosophie, Soziologie und Kommunikation',topics:[
+  {id:'bias',name:'Psychologie: Kognitive Verzerrungen',level:'Einführung',time:'9 Min.',text:'Kognitive Verzerrungen sind systematische Muster, durch die Wahrnehmung, Erinnerung und Urteilsbildung beeinflusst werden. Ein Beispiel ist der Bestätigungsfehler: Informationen, die bestehende Erwartungen stützen, werden oft stärker beachtet.',key:'Merke: Gegenfragen helfen: Welche Belege sprechen dagegen? Welche alternative Erklärung gibt es?',quiz:[['Was beschreibt den Bestätigungsfehler?',['Nur Gegenbelege suchen','Bestätigende Informationen bevorzugen','Zufällig vergessen'],1],['Was hilft gegen vorschnelle Urteile?',['Alternative Erklärungen prüfen','Nur erste Eindrücke nutzen','Widerspruch vermeiden'],0]]},
+  {id:'logic',name:'Philosophie: Argumente erkennen',level:'Einführung',time:'8 Min.',text:'Ein Argument verbindet Prämissen (Gründe) mit einer Schlussfolgerung. Ein gültiger Schluss folgt logisch aus den Prämissen; ob die Prämissen wahr sind, ist eine zusätzliche Frage.',key:'Merke: Logische Gültigkeit und tatsächliche Wahrheit sind nicht dasselbe.',quiz:[['Was ist eine Prämisse?',['Eine Begründung / Ausgangsaussage','Immer die Schlussfolgerung','Ein Quellenlink'],0],['Kann ein formal gültiger Schluss falsche Prämissen haben?',['Ja','Nein'],0]]}
+ ]},
+ {id:'cosmos',icon:'🌌',name:'Natur & Universum',desc:'Astronomie, Physik, Evolution und Ökologie',topics:[
+  {id:'gravity',name:'Physik: Gravitation',level:'Einführung',time:'8 Min.',text:'Gravitation ist die gegenseitige Anziehung von Körpern mit Masse. In Einsteins Allgemeiner Relativitätstheorie wird sie als Krümmung der Raumzeit beschrieben.',key:'Merke: Im Newtonschen Modell nimmt die Gravitationskraft mit wachsendem Abstand quadratisch ab.',quiz:[['Welche Eigenschaft trägt zur Gravitation bei?',['Masse','Farbe','Temperatur allein'],0],['Wie beschreibt Einstein Gravitation?',['Raumzeitkrümmung','Schallwellen','Chemische Bindung'],0]]},
+  {id:'stars',name:'Astronomie: Wie Sterne leuchten',level:'Einführung',time:'9 Min.',text:'Sterne erzeugen Energie in ihrem Inneren durch Kernfusion. Bei sonnenähnlichen Sternen verschmelzen Wasserstoffkerne über mehrere Reaktionsschritte zu Helium.',key:'Merke: Die abgestrahlte Energie stammt aus Kernreaktionen im Sterninneren, nicht aus Verbrennung wie bei einem Feuer.',quiz:[['Wo entsteht die Energie eines sonnenähnlichen Sterns?',['Durch Kernfusion','Durch chemisches Feuer','Durch Reflexion'],0],['Welcher Prozess spielt eine zentrale Rolle?',['Wasserstofffusion','Verdampfung','Reibung'],0]]}
+ ]},
+ {id:'culture',icon:'🎨',name:'Kunst & Kultur',desc:'Kunstgeschichte, Musik, Literatur und Mythologie',topics:[
+  {id:'music',name:'Musik: Rhythmus und Takt',level:'Einführung',time:'7 Min.',text:'Rhythmus ordnet Klänge und Pausen in der Zeit. Ein Takt bündelt Schläge nach einem wiederkehrenden Betonungsmuster. Die Taktangabe beschreibt, wie viele Zählzeiten in einem Takt zusammengefasst sind.',key:'Merke: 4/4 bedeutet vier Viertelnoten-Zählzeiten pro Takt. Das sagt allein noch nicht, wie schnell das Stück gespielt wird.',quiz:[['Was beschreibt 4/4?',['Vier Viertel-Zählzeiten je Takt','Vier Takte pro Minute','Vier Instrumente'],0],['Was beschreibt das Tempo?',['Geschwindigkeit des Pulses','Tonhöhe','Lautstärke allein'],0]]}
+ ]}
+];
+let academyProgress=JSON.parse(localStorage.getItem('okAcademyProgress')||'{}');
+let activeTopic=null, quizAnswers=0, flashIndex=0, flashBack=false;
+function saveAcademy(){localStorage.setItem('okAcademyProgress',JSON.stringify(academyProgress));updateAcademyStats();}
+function updateAcademyStats(){const done=Object.values(academyProgress).filter(x=>x.done).length;const correct=Object.values(academyProgress).reduce((n,x)=>n+(x.correct||0),0);$('learnedCount').textContent=done;$('quizCount').textContent=correct;$('savedCount').textContent=Object.values(academyProgress).filter(x=>x.saved).length;}
+function renderSubjects(){$('subjectGrid').innerHTML=academyData.map(s=>{let done=s.topics.filter(t=>academyProgress[t.id]?.done).length;return `<button class="subject" data-subject="${s.id}"><span class="emoji">${s.icon}</span><strong>${s.name}</strong><small>${s.desc}</small><div class="progress-track"><span style="width:${done/s.topics.length*100}%"></span></div><small>${done}/${s.topics.length} Lektionen abgeschlossen</small></button>`}).join('');document.querySelectorAll('[data-subject]').forEach(b=>b.addEventListener('click',()=>showSubject(b.dataset.subject)));}
+function showSubject(id){let s=academyData.find(x=>x.id===id);if(!s)return;$('academyDetail').innerHTML=`<div class="results-head"><h2 style="margin:0">${s.icon} ${s.name}</h2><span class="meta">${s.topics.length} Lernmodule</span></div><div class="lesson-list">${s.topics.map(t=>`<div class="lesson-row"><div><strong>${t.name}</strong><p>${t.level} · ${t.time} · ${academyProgress[t.id]?.done?'✓ Abgeschlossen':'Noch offen'}</p></div><button class="small-btn" data-topic="${t.id}">Lektion öffnen ↗</button></div>`).join('')}</div>`;document.querySelectorAll('[data-topic]').forEach(b=>b.addEventListener('click',()=>showTopic(b.dataset.topic)));}
+function findTopic(id){for(const s of academyData){let t=s.topics.find(x=>x.id===id);if(t)return {s,t};}}
+function showTopic(id){let found=findTopic(id);if(!found)return;activeTopic=id;let {s,t}=found;let saved=!!academyProgress[id]?.saved;$('academyDetail').innerHTML=`<div class="lesson-content"><div class="meta">${s.name} · ${t.level} · ${t.time}</div><h3>${t.name}</h3><p>${t.text}</p><p class="key">${t.key}</p><div class="actions"><button id="markDone">${academyProgress[id]?.done?'✓ Bereits abgeschlossen':'Lektion abschließen'}</button><button id="saveTopic" class="small-btn">${saved?'★ Gespeichert':'☆ Merken'}</button><button id="startQuiz" class="small-btn">Wissen testen ↗</button><button id="backSubject" class="small-btn">Zurück zur Lernwelt</button></div><div id="quizArea"></div></div>`;$('markDone').onclick=()=>{academyProgress[id]={...(academyProgress[id]||{}),done:true};saveAcademy();renderSubjects();showTopic(id);};$('saveTopic').onclick=()=>{academyProgress[id]={...(academyProgress[id]||{}),saved:!saved};saveAcademy();showTopic(id);};$('startQuiz').onclick=()=>showQuiz(t);$('backSubject').onclick=()=>showSubject(s.id);}
+function showQuiz(t){let area=$('quizArea');let idx=0,score=0;function draw(){if(idx>=t.quiz.length){academyProgress[t.id]={...(academyProgress[t.id]||{}),correct:(academyProgress[t.id]?.correct||0)+score};saveAcademy();area.innerHTML=`<h3>Quiz beendet!</h3><p>Du hast ${score} von ${t.quiz.length} Fragen richtig beantwortet.</p><button id="retryQuiz">Nochmal versuchen</button>`;$('retryQuiz').onclick=()=>showQuiz(t);return;}let q=t.quiz[idx];area.innerHTML=`<hr style="border-color:var(--line);margin:20px 0"><div class="meta">Frage ${idx+1} von ${t.quiz.length}</div><h3>${q[0]}</h3>${q[1].map((a,i)=>`<button class="quiz-option" data-answer="${i}">${a}</button>`).join('')}<p class="muted" id="quizFeedback"></p>`;document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{let choice=+b.dataset.answer;document.querySelectorAll('[data-answer]').forEach(x=>x.disabled=true);if(choice===q[2]){score++;b.classList.add('correct');$('quizFeedback').textContent='Richtig!';}else{b.classList.add('wrong');document.querySelector(`[data-answer="${q[2]}"]`)?.classList.add('correct');$('quizFeedback').textContent='Noch nicht ganz – die markierte Antwort ist richtig.';}let next=document.createElement('button');next.textContent=idx===t.quiz.length-1?'Ergebnis anzeigen':'Nächste Frage';next.onclick=()=>{idx++;draw();};area.append(next);});}draw();}
+function showFlashcards(){let topics=academyData.flatMap(s=>s.topics);let t=topics[flashIndex%topics.length];let front=t.name,back=t.key;let d=$('academyDetail');d.innerHTML=`<div class="lesson-content"><h3>Flashcards · Wiederholen</h3><p class="muted">${flashIndex+1} / ${topics.length}</p><div class="flashcard" id="flashCard">${flashBack?back:front}</div><div class="actions"><button id="flipCard">Karte umdrehen</button><button id="prevCard" class="small-btn">← Zurück</button><button id="nextCard" class="small-btn">Weiter →</button></div></div>`;$('flipCard').onclick=()=>{flashBack=!flashBack;showFlashcards();};$('flashCard').onclick=$('flipCard').onclick;$('nextCard').onclick=()=>{flashIndex=(flashIndex+1)%topics.length;flashBack=false;showFlashcards();};$('prevCard').onclick=()=>{flashIndex=(flashIndex-1+topics.length)%topics.length;flashBack=false;showFlashcards();};}
+function switchTab(which){let academy=which==='academy';$('researchView').classList.toggle('hidden',academy);$('academyView').classList.toggle('hidden',!academy);$('tabResearch').classList.toggle('active',!academy);$('tabAcademy').classList.toggle('active',academy);if(academy){renderSubjects();updateAcademyStats();if($('modeSelect').value==='cards')showFlashcards();}}
+$('tabResearch').onclick=()=>switchTab('research');$('tabAcademy').onclick=()=>switchTab('academy');$('modeSelect').onchange=e=>{if(e.target.value==='cards')showFlashcards();else $('academyDetail').innerHTML='<div class="empty">Wähle eine Lernwelt, um Lektionen zu entdecken.</div>';};
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+ window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('Offline-Modus konnte nicht aktiviert werden:', err)));
+}
+</script>
+</body></html>
